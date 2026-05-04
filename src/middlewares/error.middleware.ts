@@ -1,8 +1,24 @@
 import type { ErrorRequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
+
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { AppError } from "../utils/AppError.js";
+
+type MongoDuplicateKeyError = Error & {
+  code?: number;
+  keyPattern?: Record<string, number>;
+};
+
+const isMongoDuplicateKeyError = (
+  error: unknown
+): error is MongoDuplicateKeyError => {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    (error as MongoDuplicateKeyError).code === 11000
+  );
+};
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,
@@ -10,15 +26,16 @@ export const errorMiddleware: ErrorRequestHandler = (
   res,
   _next
 ) => {
-  const isAppError = error instanceof AppError;
+  let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
+  let message = "Internal server error";
 
-  const statusCode = isAppError
-    ? error.statusCode
-    : StatusCodes.INTERNAL_SERVER_ERROR;
-
-  const message = isAppError ? error.message : "Internal server error";
-
-  if (!isAppError) {
+  if (error instanceof AppError) {
+    statusCode = error.statusCode;
+    message = error.message;
+  } else if (isMongoDuplicateKeyError(error)) {
+    statusCode = StatusCodes.CONFLICT;
+    message = "Duplicate field value entered";
+  } else {
     logger.error({ error }, "Unexpected error");
   }
 

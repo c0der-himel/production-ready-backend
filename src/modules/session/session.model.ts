@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+
 import type { ISession } from "./session.types.js";
 
 const sessionSchema = new Schema<ISession>(

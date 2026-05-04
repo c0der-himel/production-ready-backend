@@ -10,6 +10,7 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
 
 export const app = express();
 
@@ -48,6 +49,8 @@ app.get("/health", (_req, res) => {
     environment: env.NODE_ENV
   });
 });
+
+app.use("/api/auth", authRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

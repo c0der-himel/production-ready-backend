@@ -6,20 +6,14 @@ export interface IUser {
   name: string;
   email: string;
   passwordHash: string;
-
   role: UserRole;
-
   isEmailVerified: boolean;
-
   emailVerificationTokenHash?: string;
   emailVerificationTokenExpiresAt?: Date;
-
   passwordResetTokenHash?: string;
   passwordResetTokenExpiresAt?: Date;
-
   passwordChangedAt?: Date;
   lastLoginAt?: Date;
-
   createdAt: Date;
   updatedAt: Date;
 }
