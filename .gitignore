@@ -7,8 +7,11 @@ build/
 
 # Environment variables
 .env
-.env.*
+.env.local
+.env.development
+.env.production
 !.env.example
+!.env.test
 
 # Logs
 logs/

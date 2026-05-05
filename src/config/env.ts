@@ -1,5 +1,9 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+dotenv.config({
+  path: process.env.NODE_ENV === "test" ? ".env.test" : ".env"
+});
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -7,7 +11,7 @@ const envSchema = z.object({
     .default("development"),
   PORT: z.coerce.number().default(5000),
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
-  CLIENT_URL: z.url(),
+  CLIENT_URL: z.string().url(),
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])
     .default("info"),

@@ -15,7 +15,7 @@ export const registerHandler = asyncHandler(
       message: "Registration successful. Please verify your email.",
       data: {
         user: result.user,
-        ...(env.NODE_ENV === "development" && {
+        ...(env.NODE_ENV !== "production" && {
           emailVerificationToken: result.emailVerificationToken
         })
       }
