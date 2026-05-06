@@ -41,3 +41,37 @@ export const registerUser = async (input: RegisterInput) => {
     emailVerificationToken
   };
 };
+
+export const verifyEmail = async (token: string) => {
+  const emailVerificationTokenHash = hashToken(token);
+
+  const user = await User.findOne({
+    emailVerificationTokenHash,
+    emailVerificationTokenExpiresAt: {
+      $gt: new Date()
+    }
+  }).select("+emailVerificationTokenHash +emailVerificationTokenExpiresAt");
+
+  if (!user) {
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Invalid or expired email verification token"
+    );
+  }
+
+  if (user.isEmailVerified) {
+    return {
+      user: toSafeUser(user)
+    };
+  }
+
+  user.isEmailVerified = true;
+  user.emailVerificationTokenHash = undefined;
+  user.emailVerificationTokenExpiresAt = undefined;
+
+  await user.save();
+
+  return {
+    user: toSafeUser(user)
+  };
+};
